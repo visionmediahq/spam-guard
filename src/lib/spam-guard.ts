@@ -32,6 +32,7 @@ import { env } from './runtime-env'
 import { altchaConfigured, verifyAltcha } from './spam-altcha'
 import { contentFlag, gibberishFields, type Flag } from './spam-content'
 import { ALTCHA_FIELD, HONEYPOT_FIELD, RECAPTCHA_TOKEN_FIELD, SPAM_FIELDS } from './spam-fields'
+import { ERROR_TEXT, spamErrorText, type Lang } from './spam-text'
 import { submitLimiter } from './spam-ratelimit'
 import { missingRecaptchaKeys, verifyRecaptchaToken, type Verdict } from './spam-recaptcha'
 
@@ -54,10 +55,10 @@ export type CheckOptions = {
   block?: string[]
 }
 
-export const RATE_LIMITED_TEXT = 'Du har skickat flera meddelanden på kort tid. Vänta en stund och försök igen.'
-export const FAILED_TEXT = 'Verifiering misslyckades. Försök igen.'
-export const UNAVAILABLE_TEXT =
-  'Formuläret är tillfälligt ur funktion. Försök igen senare eller kontakta oss på annat sätt.'
+// The Swedish texts, as before 1.5.0; checkResponse(c, lang) picks another language.
+export const RATE_LIMITED_TEXT = ERROR_TEXT.sv.rateLimited
+export const FAILED_TEXT = ERROR_TEXT.sv.failed
+export const UNAVAILABLE_TEXT = ERROR_TEXT.sv.unavailable
 
 // ---- logging ----
 
@@ -593,19 +594,23 @@ function json(body: object, status: number, headers: Record<string, string> = {}
   })
 }
 
-/** The JSON response for a check that must stop the submission, or null to continue. */
-export function checkResponse(c: Check): Response | null {
+/**
+ * The JSON response for a check that must stop the submission, or null to continue.
+ * `lang` ('sv' default, 'en', 'nb') is the language of the `error` text the form shows.
+ */
+export function checkResponse(c: Check, lang: Lang = 'sv'): Response | null {
+  const t = spamErrorText(lang)
   switch (c.reason) {
     case 'ok':
       return null
     case 'honeypot':
       return json({ success: true }, 200)
     case 'rate-limited':
-      return json({ success: false, error: RATE_LIMITED_TEXT }, 429, { 'Retry-After': String(c.retryAfterS ?? 60) })
+      return json({ success: false, error: t.rateLimited }, 429, { 'Retry-After': String(c.retryAfterS ?? 60) })
     case 'failed':
-      return json({ success: false, error: FAILED_TEXT }, 400)
+      return json({ success: false, error: t.failed }, 400)
     case 'misconfigured':
-      return json({ success: false, error: UNAVAILABLE_TEXT }, 503)
+      return json({ success: false, error: t.unavailable }, 503)
   }
 }
 
@@ -619,7 +624,8 @@ export function checkResponse(c: Check): Response | null {
 export async function guardSubmission(
   fields: Record<string, unknown> | null,
   action = 'contact',
-  request?: Request
+  request?: Request,
+  lang: Lang = 'sv'
 ): Promise<Response | null> {
-  return checkResponse(await checkSubmission(fields, request, { action }))
+  return checkResponse(await checkSubmission(fields, request, { action }), lang)
 }
