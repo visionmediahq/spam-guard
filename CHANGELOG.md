@@ -2,6 +2,19 @@
 
 Each version says whether a site needs to change anything after upgrading.
 
+## 1.5.0
+
+Site action needed: no. A Norwegian site sets `lang="nb"` on `HoneypotField`, `SpamNotice` and
+`FormStatus`; without it every text stays Swedish, as before.
+
+- Norwegian bokmål: `lang="nb"` on `SpamNotice` and `FormStatus` (and `spamText('nb')`).
+- `HoneypotField` takes `lang` (`'sv'` default, `'en'`, `'nb'`) and `label` (its own text). The hidden
+  label was always Swedish ("Lämna detta fält tomt"), also on English and Norwegian pages.
+- `checkResponse(check, lang?)` and `guardSubmission(fields, action, request, lang?)` answer the
+  rate-limit, failed and misconfigured errors in `'sv'` (default), `'en'` or `'nb'`. The exported
+  `RATE_LIMITED_TEXT`, `FAILED_TEXT` and `UNAVAILABLE_TEXT` stay Swedish.
+
+
 ## 1.4.1
 
 Site action needed: no. To use a shared list, give the app `SPAM_BLOCK_SHARED={{team.SPAM_BLOCK}}`

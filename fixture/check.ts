@@ -194,6 +194,7 @@ try {
   assert(sv.includes('Formuläret kräver JavaScript') && sv.includes('name="hp_x7q2"') && sv.includes('id="fel"'), 'sv page lacks the components')
   assert(en.includes('This form needs JavaScript. Call us on') && en.includes('Your message was not sent.'), 'en page lacks the English texts')
   assert(!en.includes('Formuläret kräver'), 'en page has the Swedish notice')
+  assert(sv.includes('Lämna detta fält tomt') && en.includes('Leave this field empty') && !en.includes('Lämna detta'), 'honeypot label: sv default, en with lang="en"')
   assert(/name="hp_x7q2"[^>]*data-1p-ignore[^>]*data-lpignore="true"[^>]*data-bwignore[^>]*data-form-type="other"/.test(sv), 'honeypot lacks the password-manager opt-outs')
   // Astro 7 drops a line break between text and a link: the space must be explicit.
   assert(sv.includes('eller ring oss på <a') && en.includes('or call us on <a'), 'wait message: no space before the phone link')

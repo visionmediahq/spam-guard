@@ -20,7 +20,7 @@ Spam protection for the forms on Vision Media's Astro sites.
   dropping with `SPAM_GIBBERISH=drop` (see [Gibberish](#gibberish)).
 - A browser post without JavaScript gets a 303 back to the form with `#skickat`, `#fel` or `#vanta`,
   shown by `<FormStatus />`.
-- Swedish texts by default, English with `lang="en"`.
+- Swedish texts by default, English with `lang="en"`, Norwegian bokmål with `lang="nb"` (also on `HoneypotField` and `checkResponse`).
 
 Requires Astro 6 or 7 with `output: 'server'` (Node adapter), Tailwind 4 and DaisyUI 5.
 
@@ -103,7 +103,8 @@ The package owns `altcha` and `altcha-lib`: remove them from the site's own depe
    | `phone` | SpamNotice, FormStatus | Phone number as displayed. Without one, the texts point to `email`; without either, they ask the visitor to turn on JavaScript and try again (from 1.2.0). |
    | `phoneHref` | SpamNotice, FormStatus | `tel:` link when the displayed number can't be turned into one. |
    | `email` | SpamNotice, FormStatus | Optional e-mail address in the message. |
-   | `lang` | SpamNotice, FormStatus | `'sv'` (default) or `'en'`. |
+   | `lang` | SpamNotice, FormStatus, HoneypotField | `'sv'` (default), `'en'` or `'nb'` (Norwegian bokmål). On `HoneypotField` it sets the hidden label (from 1.5.0). |
+   | `label` | HoneypotField | The site's own text for the hidden label; wins over `lang` (from 1.5.0). |
    | `text` | SpamNotice, FormStatus | The site's own wording for any part of the texts (from 1.1.0), see below. |
    | `form` | FormStatus | Only with more than one form on a page: a name per form (`a-z`, `0-9`, `-`), so the reply shows at the form that was sent (`#offert-fel`). |
 
@@ -121,6 +122,7 @@ The package owns `altcha` and `altcha-lib`: remove them from the site's own depe
    | `failed` | Meddelandet skickades inte. | not sent |
    | `wait` | Du har skickat flera meddelanden på kort tid. | too many messages |
    | `waitCall` / `waitMail` | Vänta en stund, eller ring oss på / … mejla oss på | too many messages |
+   | `honeypot` | Lämna detta fält tomt | the hidden honeypot label (`HoneypotField` takes `lang` and `label`, not `text`) |
    | `turnOn` / `retry` / `waitRetry` | Slå på det för att skicka ett meddelande. / Formuläret kräver JavaScript: slå på det och försök igen. / Vänta en stund och försök igen. | notice / not sent / too many messages, without phone and e-mail |
 
    ```astro
@@ -180,6 +182,9 @@ The package owns `altcha` and `altcha-lib`: remove them from the site's own depe
 
    export const POST = withFormRedirect(handle)
    ```
+
+   A Norwegian or English site passes the language on: `checkResponse(spam, 'nb')`, so the `error` text
+   the form shows is in that language (Swedish by default).
 
    `guardSubmission(fields, action, request)` is the short form when the flag is not needed. It
    sends an autofilled-honeypot post without the subject prefix, since it never sees the flag.

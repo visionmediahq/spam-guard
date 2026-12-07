@@ -720,6 +720,8 @@ describe('checkResponse and guardSubmission', () => {
     expect([rl.status, rl.headers.get('Retry-After'), (await rl.json()).error]).toEqual([429, '42', g.RATE_LIMITED_TEXT])
     const f = g.checkResponse({ reason: 'failed' })!
     expect([f.status, (await f.json()).error]).toEqual([400, 'Verifiering misslyckades. Försök igen.'])
+    expect((await g.checkResponse({ reason: 'failed' }, 'nb')!.json()).error).toBe('Verifiseringen mislyktes. Prøv igjen.')
+    expect((await g.checkResponse({ reason: 'rate-limited' }, 'en')!.json()).error).toContain('several messages')
     const m = g.checkResponse({ reason: 'misconfigured' })!
     expect([m.status, (await m.json()).error]).toEqual([503, g.UNAVAILABLE_TEXT])
   })

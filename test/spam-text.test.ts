@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { spamText } from '../src/lib/spam-text'
+import { ERROR_TEXT, spamErrorText, spamText } from '../src/lib/spam-text'
 
 describe('spamText', () => {
   it('builds the v1.0 sentences from the default parts', () => {
@@ -31,5 +31,30 @@ describe('spamText', () => {
     expect(`${sv.failed} ${sv.retry}`).toBe('Meddelandet skickades inte. Formuläret kräver JavaScript: slå på det och försök igen.')
     expect(`${sv.wait} ${sv.waitRetry}`).toBe('Du har skickat flera meddelanden på kort tid. Vänta en stund och försök igen.')
     expect(spamText('en', { retry: 'Please try again later.' }).retry).toBe('Please try again later.')
+  })
+})
+
+describe('Norwegian bokmål and the honeypot label', () => {
+  it('has nb texts for every part', () => {
+    const nb = spamText('nb')
+    expect(`${nb.needsJs} ${nb.call}`).toBe('Skjemaet krever JavaScript. Ring oss på')
+    expect(`${nb.wait} ${nb.waitMail}`).toBe('Du har sendt flere meldinger på kort tid. Vent litt, eller send e-post til')
+    expect(`${nb.needsJs} ${nb.turnOn}`).toBe('Skjemaet krever JavaScript. Slå det på for å sende en melding.')
+    for (const [key, value] of Object.entries(nb)) expect(value, key).not.toBe('')
+    expect(Object.keys(nb).sort()).toEqual(Object.keys(spamText('sv')).sort())
+  })
+
+  it('has the honeypot label per language, Swedish by default', () => {
+    expect(spamText().honeypot).toBe('Lämna detta fält tomt')
+    expect(spamText('en').honeypot).toBe('Leave this field empty')
+    expect(spamText('nb').honeypot).toBe('La dette feltet stå tomt')
+    expect(spamText('de' as never).honeypot).toBe('Lämna detta fält tomt')
+  })
+
+  it('has API error texts per language, Swedish for an unknown one', () => {
+    expect(spamErrorText('nb').failed).toBe('Verifiseringen mislyktes. Prøv igjen.')
+    expect(spamErrorText('en').rateLimited).toContain('several messages')
+    expect(spamErrorText('de' as never)).toEqual(ERROR_TEXT.sv)
+    expect(Object.keys(ERROR_TEXT.nb)).toEqual(Object.keys(ERROR_TEXT.sv))
   })
 })
