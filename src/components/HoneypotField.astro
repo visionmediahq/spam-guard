@@ -4,10 +4,22 @@
 // Hidden from assistive tech and keyboard focus so real visitors never fill it in.
 // Password managers ignore autocomplete="off", so the data-* attributes opt the input
 // out of 1Password, LastPass, Bitwarden and Dashlane autofill.
+// The label is Swedish by default; `lang` picks 'en' or 'nb', `label` sets any wording.
 import { HONEYPOT_FIELD } from '../lib/spam-fields'
+import { spamText, type Lang } from '../lib/spam-text'
+
+interface Props {
+  /** The page's language: 'sv' (default), 'en' or 'nb'. */
+  lang?: Lang
+  /** The site's own label text; wins over `lang`. */
+  label?: string
+}
+
+const { lang = 'sv', label } = Astro.props
+const text = label || spamText(lang).honeypot
 ---
 
 <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
   <!-- The input sits inside its label, so no id is needed and two forms on a page never clash. -->
-  <label>Lämna detta fält tomt <input name={HONEYPOT_FIELD} type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" /></label>
+  <label>{text} <input name={HONEYPOT_FIELD} type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" /></label>
 </div>
